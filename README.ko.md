@@ -1,89 +1,85 @@
 # Quick Tray
 
-[English](README.md) | 한국어
+[English](README.md) · **한국어**　|　Windows · Obsidian 1.8.7 이상
 
-Quick Tray는 Obsidian을 시스템 트레이에서 계속 사용할 수 있게 하고, 빠른 노트와 빠른 검색 기능을 추가하는 데스크톱 전용 플러그인입니다.
+Obsidian을 트레이에 숨겨 두고, 어떤 앱에서든 **Ctrl + Shift + Q**로 바로 메모하세요.
 
-커뮤니티 플러그인: https://community.obsidian.md/plugins/quick-tray
+[Obsidian에서 설치하기](https://community.obsidian.md/plugins/quick-tray) · [최신 릴리스](https://github.com/GOODJINC/obsidian-quick-tray/releases/latest)
 
-![Quick Tray 트레이 메뉴와 빠른 노트 작성 창 소개](assets/screenshot.png)
+![Quick Tray 트레이 메뉴와 빠른 노트 작성 창](assets/screenshot.png)
 
-## 기능
+## 첫 메모 저장하기
 
-- Obsidian을 종료하지 않고 트레이로 숨깁니다.
-- 트레이 메뉴에서 Obsidian 열기, 숨기기, 재실행, 종료를 실행합니다.
-- 트레이 또는 전역 단축키로 빠른 노트를 작성합니다.
-- 트레이 또는 전역 단축키로 Obsidian 검색 또는 빠른 전환기를 엽니다.
-- 트레이 아이콘 왼쪽 클릭 동작을 선택할 수 있습니다.
-- 빠른 노트 위치, 이름 규칙, 단축키, 트레이 아이콘을 설정할 수 있습니다.
-- 기본 언어는 영어이며, Obsidian 언어가 한국어일 때 한국어로 표시됩니다.
+1. Obsidian **설정 → 커뮤니티 플러그인**에서 **Quick Tray**를 검색해 설치하고 활성화하세요.
+2. **Ctrl + Shift + Q**를 누르고 제목과 내용을 입력하세요.
+3. **Ctrl + Enter**를 누르면 보관함의 **Quick Notes** 폴더에 노트가 저장되고 열립니다.
 
-## 기본 단축키
+> 저장 후에도 창을 숨겨 두려면 **설정 → Quick Tray → 생성한 노트 열기**를 끄세요.
 
-- 빠른 노트: `Ctrl+Shift+Q`
-- 빠른 검색: `Ctrl+Shift+K`
-- Obsidian 열기/숨기기: `Ctrl+Shift+O`
+## 트레이와 단축키
 
-옵시디언이 실행 중이면 Windows 어디서나 전역 단축키를 사용할 수 있습니다. 설정에서 단축키를 클릭한 뒤 원하는 키 조합을 누르세요. Esc로 취소하고 ×로 해제합니다.
+기본 설정에서는 **X**를 눌러도 Obsidian이 계속 실행됩니다. Windows 작업 표시줄의 시계 옆에서 트레이 아이콘을 찾으세요. 보이지 않으면 **∧**를 눌러 보세요.
 
-빠른 노트 창에서는 Ctrl + Enter로 저장합니다. ‘생성한 노트 열기’를 켜면 저장 후 트레이에 숨겨진 옵시디언도 앞으로 가져옵니다. 끄면 독립 창에서 저장해도 보관함은 숨겨진 상태로 유지됩니다.
+| 원하는 동작 | 기본 단축키 |
+| --- | --- |
+| 빠른 노트 작성 | `Ctrl + Shift + Q` |
+| 빠른 검색 | `Ctrl + Shift + K` |
+| Obsidian 창 열기 또는 숨기기 | `Ctrl + Shift + O` |
 
-## 빠른 노트 위치와 이름 규칙
+아이콘을 **왼쪽 클릭**하면 창을 열거나 숨깁니다. **오른쪽 클릭**하면 메모, 검색, 재시작, 종료 메뉴가 열립니다. 완전히 종료하면 단축키도 꺼집니다.
 
-빠른 노트 위치에 `Quick Notes/{{year}}/{{month}}`, 이름 규칙에 `{{day}}`를 입력하면 2026년 3월 5일에 작성한 노트가 `Quick Notes/2026/03/05.md`로 저장됩니다. 같은 날 한 번 더 저장하면 `05 2.md`가 생기고 원본은 유지됩니다.
+## 내게 맞게 설정하기
 
-입력칸 아래 버튼을 누르면 커서 위치에 토큰이 들어갑니다. 미리보기는 예시 제목과 현재 시각을 사용하며 중복 번호는 실제 저장할 때 결정됩니다.
+<details>
+<summary><strong>노트를 연도별·월별 폴더에 저장하려면?</strong></summary>
 
-| 토큰 | 의미 | 예시 |
+**설정 → Quick Tray**에서 아래 두 항목을 바꾸세요.
+
+| 항목 | 입력 예시 |
+| --- | --- |
+| 빠른 노트 위치 | `Quick Notes/{{year}}/{{month}}` |
+| 빠른 노트 이름 규칙 | `{{date}} - {{title}}` |
+
+**저장 예시**　`Quick Notes/2026/03/2026-03-05 - 회의 메모.md`
+
+입력칸 아래 버튼을 눌러 원하는 값을 넣고 **저장 경로 미리보기**에서 확인하세요.
+
+| 넣을 값 | 사용할 표시 | 결과 예시 |
 | --- | --- | --- |
-| `{{year}}` | 연도 | 2026 |
-| `{{month}}` | 월 | 03 |
-| `{{day}}` | 일 | 05 |
-| `{{hour}}` | 시 (24시간제) | 14 |
-| `{{minute}}` | 분 | 35 |
-| `{{second}}` | 초 | 09 |
-| `{{date}}` | 날짜 | 2026-03-05 |
-| `{{time}}` | 시각 | 14-35 |
-| `{{timestamp}}` | 초 단위 날짜와 시각 | 20260305143509 |
-| `{{title}}` | 노트 제목 (이름 규칙 전용) | 회의 메모 |
+| 연·월·일 | `{{year}}` · `{{month}}` · `{{day}}` | 2026 · 03 · 05 |
+| 시·분·초 | `{{hour}}` · `{{minute}}` · `{{second}}` | 14 · 35 · 09 |
+| 날짜 | `{{date}}` | 2026-03-05 |
+| 시각 | `{{time}}` | 14-35 |
+| 날짜와 시각 | `{{timestamp}}` | 20260305143509 |
+| 제목 (파일 이름 전용) | `{{title}}` | 회의 메모 |
 
-보관함 기준 경로에서 하위 폴더는 /로 구분합니다. 이름 규칙에 `{{year}}/{{month}}/{{date}}.md`를 넣어도 필요한 폴더가 자동으로 만들어집니다. .md는 생략해도 됩니다. 기본 설정은 유지됩니다. 기존 폴더명 등에 위 날짜 토큰을 글자 그대로 사용했다면 업데이트 후 미리보기를 확인하세요. 기존 노트는 이동하지 않습니다.
+저장 시각을 기준으로 폴더가 자동 생성됩니다. 같은 이름이 있으면 새 파일에 번호를 붙여 원본을 보존합니다.
 
-## 설치
+</details>
 
-Obsidian 커뮤니티 플러그인 브라우저에서 Quick Tray를 설치할 수 있습니다.
+<details>
+<summary><strong>단축키가 작동하지 않거나 다른 키로 바꾸고 싶다면?</strong></summary>
 
-1. `설정`을 엽니다.
-2. `커뮤니티 플러그인`으로 이동합니다.
-3. `Quick Tray`를 검색합니다.
-4. 플러그인을 설치하고 활성화합니다.
+Obsidian이 실행 중인지 확인하세요. **설정 → Quick Tray → 전역 단축키**에서 기존 단축키를 클릭하고 새 키 조합을 누르세요. `Esc`로 변경을 취소하고 `×`로 단축키를 해제할 수 있습니다.
 
-플러그인 페이지를 직접 열 수도 있습니다.
+다른 앱이나 보관함에서 이미 사용 중인 조합은 피하세요. 트레이 아이콘에 마우스를 올리면 보관함 이름이, 오른쪽 클릭하면 저장 폴더가 표시됩니다.
 
-https://community.obsidian.md/plugins/quick-tray
+</details>
 
-## 수동 설치
+<details>
+<summary><strong>검색 대신 빠른 전환기를 열려면?</strong></summary>
 
-1. `npm install`을 실행합니다.
-2. `npm run build`를 실행합니다.
-3. `main.js`, `manifest.json`, `styles.css`를 아래 폴더에 복사합니다.
+**설정 → Quick Tray → 빠른 검색 동작**에서 **빠른 전환기**를 선택하세요. 이제 `Ctrl + Shift + K`로 파일 이름을 검색해 열 수 있습니다.
 
-```text
-VaultFolder/.obsidian/plugins/quick-tray/
-```
+</details>
 
-4. Obsidian 커뮤니티 플러그인에서 `Quick Tray`를 활성화합니다.
+<details>
+<summary><strong>직접 설치하거나 업데이트하려면?</strong></summary>
 
-## 여러 보관함 사용하기
+1. [최신 릴리스](https://github.com/GOODJINC/obsidian-quick-tray/releases/latest)의 **Assets**에서 `main.js`, `manifest.json`, `styles.css`를 받으세요.
+2. Obsidian을 완전히 종료하고 보관함 안의 `.obsidian/plugins/quick-tray/` 폴더에 세 파일을 넣으세요. 폴더가 없으면 만드세요.
+3. Obsidian을 다시 열고 **커뮤니티 플러그인**에서 Quick Tray를 활성화하세요.
 
-트레이 아이콘에 마우스를 올리면 보관함 이름이 표시됩니다. 메뉴와 작성 창 제목에는 빠른 노트 위치가 표시됩니다. 예를 들어 오전 10시 19분에 `Quick Notes{{time}}`은 `Quick Notes10-19`로 표시됩니다. 실제 폴더는 저장 시각을 기준으로 결정됩니다. 전역 단축키는 보관함마다 다르게 지정하세요. 같은 단축키를 설정하면 먼저 등록한 보관함이 유지되고, 등록에 실패한 보관함 이름이 알림에 표시됩니다.
+업데이트할 때는 개인 설정이 담긴 `data.json`을 그대로 두세요.
 
-## 알려진 제한 사항
-
-- Quick Tray는 Windows 데스크톱 환경을 대상으로 합니다.
-- 글로벌 단축키는 이미 다른 프로그램에서 사용 중이거나 Electron 또는 Windows 정책에 의해 제한되는 경우 등록되지 않을 수 있습니다.
-- Quick Tray는 Obsidian이 실행 중인 동안에만 동작합니다. Obsidian을 완전히 종료한 상태에서 실행하거나 제어할 수는 없습니다.
-
-## 참고
-
-기본 트레이 아이콘은 현재 Obsidian 앱 아이콘을 사용합니다. Obsidian 로고의 권리는 Obsidian 프로젝트에 있습니다.
+</details>

@@ -1,89 +1,85 @@
 # Quick Tray
 
-English | [한국어](https://github.com/GOODJINC/obsidian-quick-tray/blob/main/README.ko.md)
+**English** · [한국어](https://github.com/GOODJINC/obsidian-quick-tray/blob/main/README.ko.md)　|　Windows · Obsidian 1.8.7+
 
-Quick Tray keeps Obsidian available from the system tray and adds quick note/search actions.
+Keep Obsidian in the Windows tray and press **Ctrl + Shift + Q** to capture a note from any app.
 
-Community plugin: https://community.obsidian.md/plugins/quick-tray
+[Install in Obsidian](https://community.obsidian.md/plugins/quick-tray) · [Latest release](https://github.com/GOODJINC/obsidian-quick-tray/releases/latest)
 
-![Quick Tray overview showing the tray menu and quick note editor](assets/screenshot.png)
+![Quick Tray menu and quick note editor](assets/screenshot.png)
 
-## Features
+## Save your first note
 
-- Hide Obsidian to the tray instead of quitting.
-- Open, hide, restart, or quit Obsidian from the tray menu.
-- Create a quick note from the tray or a global shortcut.
-- Open Obsidian Search or Quick Switcher from the tray or a global shortcut.
-- Choose what tray icon left-click does.
-- Configure quick note folder, filename pattern, shortcuts, and tray icon.
-- English by default, Korean when Obsidian language is Korean.
+1. In Obsidian, go to **Settings → Community plugins**. Search for **Quick Tray**, then install and enable it.
+2. Press **Ctrl + Shift + Q** and enter a title and a note.
+3. Press **Ctrl + Enter**. Obsidian saves the note in your vault’s **Quick Notes** folder and opens it.
 
-## Default Shortcuts
+> To keep Obsidian hidden after saving, turn off **Settings → Quick Tray → Open created note**.
 
-- Quick note: `Ctrl+Shift+Q`
-- Quick search: `Ctrl+Shift+K`
-- Open/hide Obsidian: `Ctrl+Shift+O`
+## Tray and shortcuts
 
-Global shortcuts work across Windows while Obsidian is running. Click a shortcut in settings and press the new combination. Press Esc to cancel or click × to clear.
+By default, clicking **X** keeps Obsidian running in the tray. Look for its icon near the Windows clock. Click **∧** if the icon is hidden.
 
-Press Ctrl + Enter to save a quick note. With **Open created note** enabled, saving brings Obsidian to the front even from the tray. Turn it off to keep the vault hidden when saving from the detached window.
+| Action | Default shortcut |
+| --- | --- |
+| Write a quick note | `Ctrl + Shift + Q` |
+| Search your vault | `Ctrl + Shift + K` |
+| Show or hide Obsidian | `Ctrl + Shift + O` |
 
-## Quick note folders and filenames
+**Left-click** the icon to show or hide Obsidian. **Right-click** to write a note, search, restart, or quit. Shortcuts stop working when you quit Obsidian.
 
-Set the folder to `Quick Notes/{{year}}/{{month}}` and the filename to `{{day}}`. On March 5, 2026 the first note is saved as `Quick Notes/2026/03/05.md`. The next becomes `05 2.md`, preserving the original.
+## Customize Quick Tray
 
-Click a token below either field to insert it at the cursor. The preview uses a sample title and the current local time. Duplicate numbers are assigned on save.
+<details>
+<summary><strong>How do I organize notes by year and month?</strong></summary>
 
-| Token | Format | Example |
+In **Settings → Quick Tray**, try these two values.
+
+| Setting | Example |
+| --- | --- |
+| Quick note location | `Quick Notes/{{year}}/{{month}}` |
+| Quick note filename pattern | `{{date}} - {{title}}` |
+
+**Example path**　`Quick Notes/2026/03/2026-03-05 - Meeting.md`
+
+Click a button below either field to insert a token. Check **Save path preview** to see the result.
+
+| Value | Tokens | Example |
 | --- | --- | --- |
-| `{{year}}` | YYYY | 2026 |
-| `{{month}}` | MM | 03 |
-| `{{day}}` | DD | 05 |
-| `{{hour}}` | HH (24-hour) | 14 |
-| `{{minute}}` | mm | 35 |
-| `{{second}}` | ss | 09 |
-| `{{date}}` | YYYY-MM-DD | 2026-03-05 |
-| `{{time}}` | HH-mm | 14-35 |
-| `{{timestamp}}` | YYYYMMDDHHmmss | 20260305143509 |
-| `{{title}}` | Note title (filename pattern only) | Meeting |
+| Year, month, day | `{{year}}` · `{{month}}` · `{{day}}` | 2026 · 03 · 05 |
+| Hour, minute, second | `{{hour}}` · `{{minute}}` · `{{second}}` | 14 · 35 · 09 |
+| Date | `{{date}}` | 2026-03-05 |
+| Time | `{{time}}` | 14-35 |
+| Timestamp | `{{timestamp}}` | 20260305143509 |
+| Title (filename only) | `{{title}}` | Meeting |
 
-Use / for subfolders relative to the vault. A filename pattern such as `{{year}}/{{month}}/{{date}}.md` also creates missing folders. The .md extension is optional. Defaults are unchanged. Check the preview if your settings previously used a date token as literal text. Existing notes stay in place.
+Quick Tray uses the local time when you save, creates missing folders, and adds a number to duplicate filenames to preserve the original.
 
-## Installation
+</details>
 
-Install Quick Tray from Obsidian's community plugin browser:
+<details>
+<summary><strong>How do I change a shortcut or fix a conflict?</strong></summary>
 
-1. Open `Settings`.
-2. Go to `Community plugins`.
-3. Search for `Quick Tray`.
-4. Install and enable the plugin.
+Make sure Obsidian is running. In **Settings → Quick Tray → Global hotkeys**, click a shortcut and press the new keys. Press `Esc` to cancel or click `×` to clear it.
 
-You can also open the plugin listing directly:
+Choose a combination that no other app or vault uses. Hover over the tray icon to see the vault name. Right-click to see the destination folder.
 
-https://community.obsidian.md/plugins/quick-tray
+</details>
 
-## Manual Install
+<details>
+<summary><strong>Can I open the Quick Switcher instead of Search?</strong></summary>
 
-1. Run `npm install`.
-2. Run `npm run build`.
-3. Copy `main.js`, `manifest.json`, and `styles.css` to:
+Go to **Settings → Quick Tray → Quick search action** and select **Quick switcher**. Press `Ctrl + Shift + K` to find and open a file by name.
 
-```text
-VaultFolder/.obsidian/plugins/quick-tray/
-```
+</details>
 
-4. Enable `Quick Tray` in Obsidian community plugins.
+<details>
+<summary><strong>How do I install or update manually?</strong></summary>
 
-## Using multiple vaults
+1. Download `main.js`, `manifest.json`, and `styles.css` from **Assets** in the [latest release](https://github.com/GOODJINC/obsidian-quick-tray/releases/latest).
+2. Quit Obsidian. Copy the three files into `.obsidian/plugins/quick-tray/` inside your vault. Create the folder if needed.
+3. Reopen Obsidian and enable Quick Tray under **Community plugins**.
 
-Hover over the tray icon to see the vault name. The menu and note window show the configured folder. For example, `Quick Notes{{time}}` becomes `Quick Notes10-19` at 10:19. The actual folder is calculated when you save. Assign different global shortcuts to each vault. If two vaults request the same shortcut, the first registration keeps it. A notice identifies the vault that could not register it.
+When updating, keep `data.json` to preserve your settings.
 
-## Known limitations
-
-- Quick Tray is designed for Windows desktop environments.
-- Global shortcuts may fail to register when a shortcut is already in use or restricted by Electron or Windows.
-- Quick Tray works only while Obsidian is running. It cannot start or control Obsidian after the application has been fully quit.
-
-## Notes
-
-By default, Quick Tray uses the current Obsidian app icon for the tray icon. The Obsidian logo remains the property of the Obsidian project.
+</details>
