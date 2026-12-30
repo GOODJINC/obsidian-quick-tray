@@ -16,7 +16,7 @@ function timeTokens(now: Date): Record<string, string> {
 }
 
 function expand(value: string, tokens: Record<string, string>): string {
-	return value.replace(/{{(\w+)}}/g, (match, key) =>
+	return value.replace(/{{(\w+)}}/g, (match: string, key: string) =>
 		Object.prototype.hasOwnProperty.call(tokens, key) ? tokens[key]! : match);
 }
 

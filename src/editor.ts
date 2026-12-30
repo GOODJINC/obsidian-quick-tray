@@ -8,11 +8,10 @@ export function isQuickNotePayload(value: unknown): value is { title: string; bo
 }
 
 export function readThemeColor(variable: string): string {
-	if (typeof document === "undefined") return "";
-	const probe = document.createElement("span");
+	if (typeof activeDocument === "undefined") return "";
+	const probe = activeDocument.body.createSpan();
 	probe.style.color = "var(" + variable + ", transparent)";
-	document.body.appendChild(probe);
-	const color = getComputedStyle(probe).color;
+	const color = probe.ownerDocument.defaultView?.getComputedStyle(probe).color ?? "";
 	probe.remove();
 	// Only pass opaque, browser-normalized RGB values into the detached document.
 	return /^rgb\(\d+, \d+, \d+\)$/.test(color) ? color : "";
@@ -29,6 +28,7 @@ export const WAIT_FOR_NOTE = `new Promise(resolve => {
 		button.disabled = title.readOnly = body.readOnly = false;
 		button.textContent = button.dataset.create;
 		error.textContent = error.dataset.retry;
+		document.getElementById("hint").hidden = true;
 	}
 	const finish = value => {
 		document.removeEventListener("keydown", keydown);
@@ -40,6 +40,7 @@ export const WAIT_FOR_NOTE = `new Promise(resolve => {
 		button.dataset.create = button.textContent;
 		button.textContent = button.dataset.saving;
 		error.textContent = "";
+		document.getElementById("hint").hidden = false;
 		finish({ title: title.value, body: body.value });
 	};
 	const keydown = event => {
@@ -101,7 +102,6 @@ export function buildQuickNoteWindowUrl(labels: {
 		.actions { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 14px 0; }
 		kbd { color: var(--muted); font: 12px "Segoe UI", sans-serif; }
 		#error { margin-right: auto; color: #e45656; font-size: 12px; }
-		.actions:has(#error:not(:empty)) kbd { display: none; }
 		button { font: inherit; font-weight: 500; border-radius: 7px; height: 33px; padding: 0 18px;
 			background: transparent; color: inherit; border: 1px solid var(--line); cursor: pointer; }
 		button:hover { background: #8882; }
@@ -116,7 +116,7 @@ export function buildQuickNoteWindowUrl(labels: {
 		<input id="title" aria-label="${escapeHtml(labels.title)}" placeholder="${escapeHtml(labels.title)}" autocomplete="off">
 		<textarea id="body" aria-label="${escapeHtml(labels.body)}" placeholder="${escapeHtml(labels.bodyPlaceholder)}"></textarea>
 		<div class="actions">
-			<kbd>${escapeHtml(labels.saveHint)}</kbd>
+			<kbd id="hint">${escapeHtml(labels.saveHint)}</kbd>
 			<span id="error" role="alert" data-retry="${escapeHtml(labels.retry)}"></span>
 			<button id="cancel">${escapeHtml(labels.cancel)}</button>
 			<button id="submit" class="primary" data-saving="${escapeHtml(labels.saving)}">${escapeHtml(labels.create)}</button>

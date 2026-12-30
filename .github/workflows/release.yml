@@ -41,11 +41,8 @@ jobs:
           version=$(node -p "require('./manifest.json').version")
           test "$RELEASE_TAG" = "$version"
 
-      - name: Build plugin
-        run: npm run build
-
-      - name: Test plugin
-        run: npm test
+      - name: Check Obsidian rules, build and test
+        run: npm run check
 
       - name: Attest release assets
         uses: actions/attest@v4

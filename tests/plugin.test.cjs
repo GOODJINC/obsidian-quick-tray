@@ -6,10 +6,11 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const bundle = readFileSync("main.js", "utf8");
 
 // Exercise the production bundle without touching an Obsidian vault or OS shortcuts.
-async function setup(settings = {}, electron = {}, vaultName = "") {
+async function setup(settings = {}, electron = {}, vaultName = "", ui = {}) {
 	const messages = [], files = new Map(), folders = new Set(), errors = [];
 	const keyboard = new EventTarget();
 	const obsidian = {
+		Platform: { isWin: ui.windows ?? true },
 		Setting: class {
 			constructor(container) {
 				container.settings.push(this);
@@ -26,7 +27,7 @@ async function setup(settings = {}, electron = {}, vaultName = "") {
 			}
 			setName(name) { this.name = name; return this; }
 			setDesc(desc) { this.desc = desc; return this; }
-			setHeading() { return this; }
+			setHeading() { this.heading = true; return this; }
 			addToggle() { return this; }
 			addDropdown() { return this; }
 			addText(init) {
@@ -53,13 +54,13 @@ async function setup(settings = {}, electron = {}, vaultName = "") {
 		PluginSettingTab: class {},
 		Modal: class { open() { this.visible = true; } },
 		Notice: class { constructor(text) { messages.push(text); } },
-		getLanguage: () => "ko",
+		getLanguage: () => ui.language ?? "ko",
 		normalizePath: path => path.replace(/^\/+|\/+$/g, "")
 	};
-	const host = Object.assign(new EventTarget(), { require: () => ({ remote: electron }) });
+	const host = Object.assign(new EventTarget(), { setTimeout, clearTimeout, require: () => ({ remote: electron }) });
 	const mod = { exports: {} };
-	new Function("module", "require", "window", "console", bundle)(
-		mod, () => obsidian, host, { error: (...args) => errors.push(args) });
+	new Function("module", "require", "window", "console", "activeDocument", bundle)(
+		mod, () => obsidian, host, { error: (...args) => errors.push(args) }, ui.document);
 	const plugin = new mod.exports.default();
 	plugin.app = {
 		vault: {
@@ -75,7 +76,7 @@ async function setup(settings = {}, electron = {}, vaultName = "") {
 		workspace: { getLeaf: () => ({ openFile: async () => {} }) }
 	};
 	await plugin.onload();
-	return { plugin, messages, files, folders, errors, keyboard, host };
+	return { plugin, messages, files, folders, errors, keyboard, host, Setting: obsidian.Setting };
 }
 
 test("defaults and existing settings survive loading", async () => {
@@ -609,4 +610,61 @@ test("canceled close keeps desktop actions and reloading one vault leaves other 
 	assert.ok(b.plugin.tray);
 	b.host.dispatchEvent(new Event("pagehide"));
 	assert.equal(keys.size, 0);
+});
+
+test("searchable settings and legacy layout expose the same controls in Korean and English", async () => {
+	for (const language of ["ko", "en"]) {
+		const { plugin, Setting } = await setup({}, {}, "Vault", { language });
+		const definitions = plugin.tab.getSettingDefinitions();
+		assert.deepEqual(definitions.map(group => group.items.length), [5, 5, 4]);
+		const settings = [];
+		function createDiv() { return { createDiv, createEl: () => new EventTarget(), settings }; }
+		plugin.tab.containerEl = { settings, empty() {}, createDiv };
+		plugin.tab.display();
+		assert.deepEqual(settings.filter(s => s.heading).map(s => s.name), definitions.map(g => g.heading));
+		const searchable = definitions.flatMap(g => g.items.filter(item => item.searchable !== false));
+		assert.deepEqual(searchable.map(item => item.name), settings.filter(s => !s.heading).map(s => s.name));
+		assert.ok(searchable.some(item => item.name === (language === "ko" ? "빠른 노트 위치" : "Quick note location")));
+		settings.length = 0;
+		for (const group of definitions) {
+			assert.equal(group.cls, "quick-tray-section");
+			const listEl = { settings, createDiv, addClass(cls) { this.cls = cls; } };
+			for (const item of group.items) item.render(new Setting(listEl).setName(item.name), { listEl });
+			assert.equal(listEl.cls, "quick-tray-card");
+		}
+		assert.ok(settings.some(s => s.desc?.endsWith(".md")));
+		assert.equal(settings.filter(s => s.buttons.length === 2).length, 3);
+		assert.equal(plugin.saved, undefined);
+	}
+});
+
+test("Windows dark title bar follows Platform and reads the active window theme", async () => {
+	for (const windows of [false, true]) {
+		let removed = 0;
+		const document = { body: {
+			classList: { contains: name => name === "theme-dark" },
+			createSpan: () => ({
+				style: {}, remove: () => removed++,
+				ownerDocument: { defaultView: { getComputedStyle: () => ({ color: "rgb(90, 80, 230)" }) } }
+			})
+		} };
+		const { plugin } = await setup({}, { BrowserWindow: NoteWindow }, "", { document, windows });
+		plugin.openQuickNoteModal();
+		const win = plugin.quickNoteWindow;
+		assert.equal(win.options.titleBarStyle === "hidden", windows);
+		assert.match(decodeURIComponent(win.url), /rgb\(90, 80, 230\)/);
+		assert.equal(removed, 2);
+		plugin.onunload();
+	}
+});
+
+test("a failed icon setting write shows an error instead of an unhandled rejection", async () => {
+	const { plugin, Setting, messages } = await setup();
+	const item = plugin.tab.getSettingDefinitions()[0].items.find(row => row.name === "트레이 아이콘 이미지");
+	const row = new Setting({ settings: [] });
+	plugin.saveData = async () => { throw Error("write failed"); };
+	item.render(row);
+	row.input.dispatchEvent(new Event("change"));
+	await tick();
+	assert.match(messages.at(-1), /설정을 저장하지 못했습니다/);
 });

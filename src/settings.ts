@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import type QuickTrayPlugin from "./main";
 import type { TranslationKey } from "./i18n";
 
@@ -32,125 +32,148 @@ export const DEFAULT_SETTINGS: QuickTraySettings = {
 	toggleObsidianHotkey: "Ctrl+Shift+O"
 };
 
+interface Row {
+	name: string;
+	desc?: string;
+	render: (setting: Setting) => void;
+}
+
+interface Section {
+	heading: string;
+	hint: string;
+	rows: Row[];
+}
+
 export class QuickTraySettingTab extends PluginSettingTab {
 	constructor(app: App, private plugin: QuickTrayPlugin) {
 		super(app, plugin);
 	}
 
+	// The search index and both renderers share all labels and controls.
+	private sections(): Section[] {
+		const t = (key: TranslationKey) => this.plugin.t(key);
+		const toggle = (key: "closeToTray" | "openCreatedNote") => (setting: Setting) => {
+			setting.settingEl.addClass("quick-tray-toggle");
+			setting.addToggle(control => control.setValue(this.plugin.settings[key]).onChange(async value => {
+				this.plugin.settings[key] = value;
+				if (key === "closeToTray") this.plugin.refreshCloseBehavior();
+				await this.plugin.saveSettings();
+			}));
+		};
+		return [
+			{ heading: t("settingsTitle"), hint: t("trayHint"), rows: [
+				{ name: t("closeToTrayName"), desc: t("closeToTrayDesc"), render: toggle("closeToTray") },
+				{ name: t("trayIconName"), desc: t("trayIconDesc"), render: setting => {
+					setting.addText(text => {
+						text.setPlaceholder("C:\\Path\\To\\icon.ico").setValue(this.plugin.settings.customTrayIconPath);
+						text.inputEl.addEventListener("change", () => {
+							this.plugin.settings.customTrayIconPath = text.inputEl.value;
+							this.plugin.refreshIcon();
+							void this.plugin.saveSettings().catch(error => this.reportError(error));
+						});
+					});
+				} },
+				{ name: t("trayClickActionName"), desc: t("trayClickActionDesc"), render: setting => {
+					setting.addDropdown(dropdown => dropdown
+						.addOption("toggle-obsidian", t("openHideObsidian"))
+						.addOption("quick-note", t("quickNote"))
+						.addOption("quick-search", t("quickSearch"))
+						.setValue(this.plugin.settings.trayClickAction)
+						.onChange(async value => {
+							this.plugin.settings.trayClickAction = value as TrayClickAction;
+							await this.plugin.saveSettings();
+						}));
+				} },
+				{ name: t("quickSearchModeName"), desc: t("quickSearchModeDesc"), render: setting => {
+					setting.addDropdown(dropdown => dropdown
+						.addOption("search", t("search"))
+						.addOption("quick-switcher", t("quickSwitcher"))
+						.setValue(this.plugin.settings.quickSearchMode)
+						.onChange(async value => {
+							this.plugin.settings.quickSearchMode = value as QuickSearchMode;
+							await this.plugin.saveSettings();
+						}));
+				} }
+			] },
+			{ heading: t("noteSection"), hint: t("noteHint"), rows: [
+				{ name: t("quickNoteFolderName"), desc: t("quickNoteFolderDesc"),
+					render: setting => this.addPathSetting(setting, "quickNoteFolder") },
+				{ name: t("quickNotePatternName"), desc: t("quickNotePatternDesc"),
+					render: setting => this.addPathSetting(setting, "quickNoteNamePattern") },
+				{ name: t("preview"), render: preview => {
+					preview.settingEl.addClass("quick-tray-preview");
+					this.updatePreview = () => {
+						try {
+							preview.setDesc(this.plugin.buildNotePath(t("sample")));
+						} catch {
+							preview.setDesc(t("invalidPath"));
+						}
+					};
+					this.updatePreview();
+				} },
+				{ name: t("openCreatedNoteName"), desc: t("openCreatedNoteDesc"), render: toggle("openCreatedNote") }
+			] },
+			{ heading: t("globalHotkeys"), hint: t("globalHotkeysHint"), rows: [
+				{ name: t("quickNote"), render: setting => this.addHotkeySetting(setting, t("quickNote"), "quickNoteHotkey") },
+				{ name: t("quickSearch"), render: setting => this.addHotkeySetting(setting, t("quickSearch"), "quickSearchHotkey") },
+				{ name: t("openHideObsidian"), render: setting => this.addHotkeySetting(setting, t("openHideObsidian"), "toggleObsidianHotkey") }
+			] }
+		];
+	}
+
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return this.sections().map(({ heading, hint, rows }) => ({
+			type: "group",
+			heading,
+			cls: "quick-tray-section",
+			items: [
+				{
+					name: hint,
+					searchable: false,
+					render(setting, group) {
+						group.listEl.addClass("quick-tray-card");
+						setting.settingEl.addClass("quick-tray-intro");
+					}
+				},
+				...rows
+			]
+		}));
+	}
+
+	// Obsidian 1.8.7–1.12 renders settings through display().
 	display(): void {
 		this.hide();
 		this.plugin.refreshLanguage();
 		this.containerEl.empty();
-
-		const tray = this.group("settingsTitle", "trayHint");
-		new Setting(tray)
-			.setName(this.plugin.t("closeToTrayName"))
-			.setDesc(this.plugin.t("closeToTrayDesc"))
-			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.closeToTray)
-					.onChange(async (value) => {
-						this.plugin.settings.closeToTray = value;
-						await this.plugin.saveSettings();
-						this.plugin.refreshCloseBehavior();
-					});
-			});
-
-		new Setting(tray)
-			.setName(this.plugin.t("trayIconName"))
-			.setDesc(this.plugin.t("trayIconDesc"))
-			.addText((text) => {
-				text.setPlaceholder("C:\\Path\\To\\icon.ico").setValue(this.plugin.settings.customTrayIconPath);
-				text.inputEl.addEventListener("change", async () => {
-					this.plugin.settings.customTrayIconPath = text.inputEl.value;
-					this.plugin.refreshIcon();
-					await this.plugin.saveSettings();
-				});
-			});
-
-		new Setting(tray)
-			.setName(this.plugin.t("trayClickActionName"))
-			.setDesc(this.plugin.t("trayClickActionDesc"))
-			.addDropdown((dropdown) => {
-				dropdown
-					.addOption("toggle-obsidian", this.plugin.t("openHideObsidian"))
-					.addOption("quick-note", this.plugin.t("quickNote"))
-					.addOption("quick-search", this.plugin.t("quickSearch"))
-					.setValue(this.plugin.settings.trayClickAction)
-					.onChange(async (value) => {
-						this.plugin.settings.trayClickAction = value as TrayClickAction;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(tray)
-			.setName(this.plugin.t("quickSearchModeName"))
-			.setDesc(this.plugin.t("quickSearchModeDesc"))
-			.addDropdown((dropdown) => {
-				dropdown
-					.addOption("search", this.plugin.t("search"))
-					.addOption("quick-switcher", this.plugin.t("quickSwitcher"))
-					.setValue(this.plugin.settings.quickSearchMode)
-					.onChange(async (value) => {
-						this.plugin.settings.quickSearchMode = value as QuickSearchMode;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		const notes = this.group("noteSection", "noteHint");
-		this.addPathSetting(notes, "quickNoteFolder");
-		this.addPathSetting(notes, "quickNoteNamePattern");
-		const preview = new Setting(notes).setName(this.plugin.t("preview"));
-		preview.settingEl.addClass("quick-tray-preview");
-		this.updatePreview = () => {
-			try {
-				preview.setDesc(this.plugin.buildNotePath(this.plugin.t("sample")));
-			} catch {
-				preview.setDesc(this.plugin.t("invalidPath"));
+		for (const { heading, hint, rows } of this.sections()) {
+			const section = this.containerEl.createDiv({ cls: "quick-tray-section" });
+			new Setting(section).setName(heading).setHeading();
+			const card = section.createDiv({ cls: "quick-tray-card" });
+			card.createDiv({ cls: "quick-tray-intro", text: hint });
+			for (const row of rows) {
+				const setting = new Setting(card).setName(row.name);
+				if (row.desc) setting.setDesc(row.desc);
+				row.render(setting);
 			}
-		};
-		this.updatePreview();
-
-		new Setting(notes)
-			.setName(this.plugin.t("openCreatedNoteName"))
-			.setDesc(this.plugin.t("openCreatedNoteDesc"))
-			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.openCreatedNote)
-					.onChange(async (value) => {
-						this.plugin.settings.openCreatedNote = value;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		const hotkeys = this.group("globalHotkeys", "globalHotkeysHint");
-		this.addHotkeySetting(hotkeys, this.plugin.t("quickNote"), "quickNoteHotkey");
-		this.addHotkeySetting(hotkeys, this.plugin.t("quickSearch"), "quickSearchHotkey");
-		this.addHotkeySetting(hotkeys, this.plugin.t("openHideObsidian"), "toggleObsidianHotkey");
+		}
 	}
 
-	private group(title: TranslationKey, hint: TranslationKey): HTMLElement {
-		const section = this.containerEl.createDiv({ cls: "quick-tray-section" });
-		section.createEl("h3", { text: this.plugin.t(title) });
-		const card = section.createDiv({ cls: "quick-tray-card" });
-		card.createDiv({ cls: "quick-tray-intro", text: this.plugin.t(hint) });
-		return card;
+	private reportError(error: unknown): void {
+		console.error("Quick Tray: failed to save settings.", error);
+		new Notice(this.plugin.t("settingsSaveFailed"));
 	}
 
-	private updatePreview!: () => void;
+	private updatePreview?: () => void;
 
-	private addPathSetting(card: HTMLElement, key: "quickNoteFolder" | "quickNoteNamePattern"): void {
+	private addPathSetting(setting: Setting, key: "quickNoteFolder" | "quickNoteNamePattern"): void {
 		const folder = key === "quickNoteFolder";
-		const setting = new Setting(card)
-			.setName(this.plugin.t(folder ? "quickNoteFolderName" : "quickNotePatternName"))
-			.setDesc(this.plugin.t(folder ? "quickNoteFolderDesc" : "quickNotePatternDesc"));
 		setting.settingEl.addClass("quick-tray-path");
 		setting.addText(text => {
 			text.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key])
 				.onChange(async value => {
 					this.plugin.settings[key] = value;
 					if (folder) this.plugin.refreshDestination();
-					this.updatePreview();
+					this.updatePreview?.();
 					await this.plugin.saveSettings();
 				});
 			const input = text.inputEl;
@@ -176,8 +199,7 @@ export class QuickTraySettingTab extends PluginSettingTab {
 		this.cancelRecording?.();
 	}
 
-	private addHotkeySetting(card: HTMLElement, name: string, key: HotkeyKey): void {
-		const setting = new Setting(card).setName(name);
+	private addHotkeySetting(setting: Setting, name: string, key: HotkeyKey): void {
 		const control = setting.controlEl;
 		control.addClass("quick-tray-keys");
 		const edit = control.createEl("button", { attr: { type: "button" } });
@@ -193,10 +215,9 @@ export class QuickTraySettingTab extends PluginSettingTab {
 			remove.hidden = !value;
 		};
 		render();
-		remove.onclick = async () => {
+		remove.onclick = () => {
 			this.hide();
-			await this.plugin.changeHotkey(key, "");
-			render();
+			void this.plugin.changeHotkey(key, "").then(render).catch(error => this.reportError(error));
 		};
 		edit.onclick = () => {
 			this.hide();
@@ -216,7 +237,7 @@ export class QuickTraySettingTab extends PluginSettingTab {
 				this.plugin.endRecording();
 				render();
 			};
-			const capture = async (event: KeyboardEvent) => {
+			const capture = (event: KeyboardEvent) => {
 				event.preventDefault();
 				event.stopImmediatePropagation();
 				if (event.repeat || event.isComposing) return;
@@ -228,8 +249,7 @@ export class QuickTraySettingTab extends PluginSettingTab {
 					return;
 				}
 				stop();
-				await this.plugin.changeHotkey(key, shortcut);
-				render();
+				void this.plugin.changeHotkey(key, shortcut).then(render).catch(error => this.reportError(error));
 			};
 			this.cancelRecording = cancel;
 			host.addEventListener("keydown", capture, true);

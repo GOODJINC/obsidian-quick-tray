@@ -4,6 +4,7 @@ export type SupportedLanguage = "en" | "ko";
 
 export const TRANSLATIONS = {
 	en: {
+		settingsSaveFailed: "Quick Tray: could not save settings.",
 		commandCreateQuickNote: "Create quick note",
 		commandOpenQuickSearch: "Open quick search",
 		commandToggleObsidian: "Open or hide Obsidian",
@@ -64,6 +65,7 @@ export const TRANSLATIONS = {
 		globalHotkeysHint: "These shortcuts work across Windows while Obsidian is running. Click a shortcut and press the new keys. Press Esc to cancel."
 	},
 	ko: {
+		settingsSaveFailed: "Quick Tray: 설정을 저장하지 못했습니다.",
 		commandCreateQuickNote: "빠른 노트 작성",
 		commandOpenQuickSearch: "빠른 검색 열기",
 		commandToggleObsidian: "옵시디언 열기/숨기기",

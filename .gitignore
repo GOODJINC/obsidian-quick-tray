@@ -33,3 +33,8 @@ desktop.ini
 
 # Local planning notes
 /ROADMAP.md
+
+# Generated plugin bundle, source maps and local user settings
+/main.js
+*.map
+/data.json

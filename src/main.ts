@@ -1,6 +1,7 @@
 import {
 	App,
 	Modal,
+	Platform,
 	Notice,
 	Plugin,
 	TFile
@@ -125,7 +126,7 @@ export default class QuickTrayPlugin extends Plugin {
 	private readonly markQuitting = () => { this.isQuitting = true; };
 	private registeredGlobalHotkeys: string[] = [];
 	private failedGlobalHotkeys = new Set<string>();
-	private titleTimer?: ReturnType<typeof setTimeout>;
+	private titleTimer?: number;
 	private quickNoteModal: QuickNoteModal | null = null;
 	private quickNoteWindow: BrowserWindowInstanceLike | null = null;
 	private isQuitting = false;
@@ -191,7 +192,7 @@ export default class QuickTrayPlugin extends Plugin {
 		if (this.disposed) return;
 		this.disposed = true;
 		window.removeEventListener("pagehide", this.onPageHide, true);
-		clearTimeout(this.titleTimer);
+		window.clearTimeout(this.titleTimer);
 		this.recording = false;
 		// One stale Electron object must not prevent cleanup of the others.
 		for (const release of [
@@ -240,7 +241,7 @@ export default class QuickTrayPlugin extends Plugin {
 
 		this.quickNoteModal = new QuickNoteModal(this.app, this, () => {
 			this.quickNoteModal = null;
-			clearTimeout(this.titleTimer);
+			window.clearTimeout(this.titleTimer);
 		});
 		this.quickNoteModal.open();
 		this.refreshNoteTitle();
@@ -400,7 +401,7 @@ export default class QuickTrayPlugin extends Plugin {
 	}
 
 	private refreshNoteTitle(): void {
-		clearTimeout(this.titleTimer);
+		window.clearTimeout(this.titleTimer);
 		const win = this.quickNoteWindow;
 		if (!win && !this.quickNoteModal) return;
 		const title = this.noteTitle();
@@ -415,7 +416,7 @@ export default class QuickTrayPlugin extends Plugin {
 		const pattern = this.settings.quickNoteFolder;
 		if (!/{{(year|month|day|date|hour|minute|second|time|timestamp)}}/.test(pattern)) return;
 		const interval = /{{(second|timestamp)}}/.test(pattern) ? 1000 : 60000;
-		this.titleTimer = setTimeout(() => this.refreshNoteTitle(), interval - Date.now() % interval + 10);
+		this.titleTimer = window.setTimeout(() => this.refreshNoteTitle(), interval - Date.now() % interval + 10);
 	}
 
 	private vaultLabel(text: string): string {
@@ -654,8 +655,8 @@ export default class QuickTrayPlugin extends Plugin {
 		}
 
 		try {
-			const dark = typeof document !== "undefined" && document.body.classList.contains("theme-dark");
-			const darkHeader = dark && typeof navigator !== "undefined" && navigator.platform.startsWith("Win");
+			const dark = typeof activeDocument !== "undefined" && activeDocument.body.classList.contains("theme-dark");
+			const darkHeader = dark && Platform.isWin;
 			const win = new BrowserWindow({
 				...(darkHeader ? {
 					titleBarStyle: "hidden" as const,
@@ -696,7 +697,7 @@ export default class QuickTrayPlugin extends Plugin {
 			win.on?.("closed", () => {
 				if (this.quickNoteWindow === win) {
 					this.quickNoteWindow = null;
-					clearTimeout(this.titleTimer);
+					window.clearTimeout(this.titleTimer);
 				}
 			});
 
