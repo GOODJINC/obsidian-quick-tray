@@ -6,9 +6,7 @@ Quick Tray keeps Obsidian available from the system tray and adds quick note/sea
 
 Community plugin: https://community.obsidian.md/plugins/quick-tray
 
-## Screenshot
-
-![Quick Tray settings and tray menu](assets/screenshot.png)
+![Quick Tray overview showing the tray menu and quick note editor](assets/screenshot.png)
 
 ## Features
 
@@ -41,6 +39,9 @@ Click a token below either field to insert it at the cursor. The preview uses a 
 | `{{year}}` | YYYY | 2026 |
 | `{{month}}` | MM | 03 |
 | `{{day}}` | DD | 05 |
+| `{{hour}}` | HH (24-hour) | 14 |
+| `{{minute}}` | mm | 35 |
+| `{{second}}` | ss | 09 |
 | `{{date}}` | YYYY-MM-DD | 2026-03-05 |
 | `{{time}}` | HH-mm | 14-35 |
 | `{{timestamp}}` | YYYYMMDDHHmmss | 20260305143509 |
@@ -72,6 +73,10 @@ VaultFolder/.obsidian/plugins/quick-tray/
 ```
 
 4. Enable `Quick Tray` in Obsidian community plugins.
+
+## Using multiple vaults
+
+Hover over the tray icon to see the vault name. The menu and note window show the configured folder. For example, `Quick Notes{{time}}` becomes `Quick Notes10-19` at 10:19. The actual folder is calculated when you save. Assign different global shortcuts to each vault. If two vaults request the same shortcut, the first registration keeps it. A notice identifies the vault that could not register it.
 
 ## Known limitations
 

@@ -6,9 +6,7 @@ Quick Tray는 Obsidian을 시스템 트레이에서 계속 사용할 수 있게 
 
 커뮤니티 플러그인: https://community.obsidian.md/plugins/quick-tray
 
-## 스크린샷
-
-![Quick Tray 설정과 트레이 메뉴](assets/screenshot.png)
+![Quick Tray 트레이 메뉴와 빠른 노트 작성 창 소개](assets/screenshot.png)
 
 ## 기능
 
@@ -41,6 +39,9 @@ Quick Tray는 Obsidian을 시스템 트레이에서 계속 사용할 수 있게 
 | `{{year}}` | 연도 | 2026 |
 | `{{month}}` | 월 | 03 |
 | `{{day}}` | 일 | 05 |
+| `{{hour}}` | 시 (24시간제) | 14 |
+| `{{minute}}` | 분 | 35 |
+| `{{second}}` | 초 | 09 |
 | `{{date}}` | 날짜 | 2026-03-05 |
 | `{{time}}` | 시각 | 14-35 |
 | `{{timestamp}}` | 초 단위 날짜와 시각 | 20260305143509 |
@@ -72,6 +73,10 @@ VaultFolder/.obsidian/plugins/quick-tray/
 ```
 
 4. Obsidian 커뮤니티 플러그인에서 `Quick Tray`를 활성화합니다.
+
+## 여러 보관함 사용하기
+
+트레이 아이콘에 마우스를 올리면 보관함 이름이 표시됩니다. 메뉴와 작성 창 제목에는 빠른 노트 위치가 표시됩니다. 예를 들어 오전 10시 19분에 `Quick Notes{{time}}`은 `Quick Notes10-19`로 표시됩니다. 실제 폴더는 저장 시각을 기준으로 결정됩니다. 전역 단축키는 보관함마다 다르게 지정하세요. 같은 단축키를 설정하면 먼저 등록한 보관함이 유지되고, 등록에 실패한 보관함 이름이 알림에 표시됩니다.
 
 ## 알려진 제한 사항
 
