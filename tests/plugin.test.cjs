@@ -23,7 +23,7 @@ async function setup(settings = {}, electron = {}, vaultName = "", ui = {}) {
 					this.buttons.push(button);
 					return button;
 				} };
-				this.settingEl = { addClass() {}, createDiv: container.createDiv };
+				this.settingEl = { parentElement: container, addClass() {}, createDiv: container.createDiv };
 			}
 			setName(name) { this.name = name; return this; }
 			setDesc(desc) { this.desc = desc; return this; }
@@ -629,7 +629,8 @@ test("searchable settings and legacy layout expose the same controls in Korean a
 		for (const group of definitions) {
 			assert.equal(group.cls, "quick-tray-section");
 			const listEl = { settings, createDiv, addClass(cls) { this.cls = cls; } };
-			for (const item of group.items) item.render(new Setting(listEl).setName(item.name), { listEl });
+			// The preview scanner rejects SettingGroup.listEl for the 1.8.7 minimum.
+			for (const item of group.items) item.render(new Setting(listEl).setName(item.name), {});
 			assert.equal(listEl.cls, "quick-tray-card");
 		}
 		assert.ok(settings.some(s => s.desc?.endsWith(".md")));

@@ -130,8 +130,8 @@ export class QuickTraySettingTab extends PluginSettingTab {
 				{
 					name: hint,
 					searchable: false,
-					render(setting, group) {
-						group.listEl.addClass("quick-tray-card");
+					render(setting) {
+						setting.settingEl.parentElement?.addClass("quick-tray-card");
 						setting.settingEl.addClass("quick-tray-intro");
 					}
 				},
