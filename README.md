@@ -26,12 +26,27 @@ Community plugin: https://community.obsidian.md/plugins/quick-tray
 - Quick search: `Ctrl+Shift+K`
 - Open/hide Obsidian: `Ctrl+Shift+O`
 
-## Quick Note Filename Tokens
+Global shortcuts work across Windows while Obsidian is running. Click a shortcut in settings and press the new combination. Press Esc to cancel or click × to clear.
 
-- `{{date}}`: `YYYY-MM-DD`
-- `{{time}}`: `HH-mm`
-- `{{timestamp}}`: `YYYYMMDDHHmmss`
-- `{{title}}`: note title
+Press Ctrl + Enter to save a quick note. With **Open created note** enabled, saving brings Obsidian to the front even from the tray. Turn it off to keep the vault hidden when saving from the detached window.
+
+## Quick note folders and filenames
+
+Set the folder to `Quick Notes/{{year}}/{{month}}` and the filename to `{{day}}`. On March 5, 2026 the first note is saved as `Quick Notes/2026/03/05.md`. The next becomes `05 2.md`, preserving the original.
+
+Click a token below either field to insert it at the cursor. The preview uses a sample title and the current local time. Duplicate numbers are assigned on save.
+
+| Token | Format | Example |
+| --- | --- | --- |
+| `{{year}}` | YYYY | 2026 |
+| `{{month}}` | MM | 03 |
+| `{{day}}` | DD | 05 |
+| `{{date}}` | YYYY-MM-DD | 2026-03-05 |
+| `{{time}}` | HH-mm | 14-35 |
+| `{{timestamp}}` | YYYYMMDDHHmmss | 20260305143509 |
+| `{{title}}` | Note title (filename pattern only) | Meeting |
+
+Use / for subfolders relative to the vault. A filename pattern such as `{{year}}/{{month}}/{{date}}.md` also creates missing folders. The .md extension is optional. Defaults are unchanged. Check the preview if your settings previously used a date token as literal text. Existing notes stay in place.
 
 ## Installation
 

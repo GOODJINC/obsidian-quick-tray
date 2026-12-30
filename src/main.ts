@@ -23,6 +23,8 @@ interface QuickTraySettings {
 	toggleObsidianHotkey: string;
 }
 
+type HotkeyKey = "quickNoteHotkey" | "quickSearchHotkey" | "toggleObsidianHotkey";
+
 type QuickSearchMode = "search" | "quick-switcher";
 type TrayClickAction = "toggle-obsidian" | "quick-note" | "quick-search";
 type SupportedLanguage = "en" | "ko";
@@ -52,6 +54,12 @@ const TRANSLATIONS = {
 		trayIconFailed: "Quick Tray: failed to create tray icon. Check the custom icon path.",
 		hotkeyRegisterFailed: "Quick Tray: could not register global shortcut {hotkey}.",
 		invalidQuickNoteData: "Quick Tray: invalid quick note data.",
+		openFailed: "Saved {path}, but could not open it.",
+		saving: "Saving…",
+		preview: "Save path preview",
+		sample: "Sample title",
+		invalidPath: "Enter a relative path without . or .. segments.",
+		retry: "Save failed. Try again.",
 		quickNoteCreated: "Quick Tray: created {path}",
 		quickNoteCreateFailed: "Quick Tray: failed to create quick note.",
 		quickNote: "Quick note",
@@ -68,15 +76,20 @@ const TRANSLATIONS = {
 		bodyPlaceholder: "Write your note here.",
 		create: "Create",
 		cancel: "Cancel",
-		settingsTitle: "Quick Tray",
+		settingsTitle: "Tray and search",
+		trayHint: "Choose how Obsidian behaves in the system tray and which search tool opens.",
+		noteSection: "Quick notes",
+		noteHint: "Choose where notes are saved. Click a token below a field to insert it at the cursor.",
+		titlePlaceholder: "Note title",
+		year: "Year", month: "Month", day: "Day", date: "Date", time: "Time", timestamp: "Timestamp",
 		closeToTrayName: "Hide to tray on close",
 		closeToTrayDesc: "Hide the Obsidian window instead of quitting when it is closed.",
 		quickNoteFolderName: "Quick note location",
 		quickNoteFolderDesc: "Folder path relative to the vault.",
 		quickNotePatternName: "Quick note filename pattern",
-		quickNotePatternDesc: "Available tokens: {{date}}, {{time}}, {{timestamp}}, {{title}}",
+		quickNotePatternDesc: "Use / for subfolders. The .md extension is optional.",
 		openCreatedNoteName: "Open created note",
-		openCreatedNoteDesc: "Open the quick note in the editor after it is created.",
+		openCreatedNoteDesc: "Bring Obsidian to the front and open the saved note, even when hidden in the tray.",
 		trayIconName: "Tray icon image",
 		trayIconDesc: "Leave blank to use the current Obsidian app icon. Enter an absolute ICO or PNG path.",
 		trayClickActionName: "Tray icon click action",
@@ -84,24 +97,34 @@ const TRANSLATIONS = {
 		quickSearchModeName: "Quick search action",
 		quickSearchModeDesc: "Choose which Obsidian core feature the quick search menu and shortcut run.",
 		globalHotkeys: "Global hotkeys",
-		globalHotkeysHint: "OS-wide shortcuts only work in desktop builds where Electron global shortcut APIs are available."
+		saveHint: "Press Ctrl + Enter to save",
+		record: "Press keys…",
+		clearKey: "Remove shortcut",
+		recordHint: "Use Ctrl, Alt, Shift or Win with a key, or press a function key.",
+		globalHotkeysHint: "These shortcuts work across Windows while Obsidian is running. Click a shortcut and press the new keys. Press Esc to cancel."
 	},
 	ko: {
 		commandCreateQuickNote: "빠른 노트 작성",
 		commandOpenQuickSearch: "빠른 검색 열기",
-		commandToggleObsidian: "옵시디언 열기/닫기",
+		commandToggleObsidian: "옵시디언 열기/숨기기",
 		electronUnavailable: "Quick Tray: Electron API를 사용할 수 없습니다. 명령은 등록됐지만 트레이/전역 단축키는 비활성화됩니다.",
 		coreCommandMissing: "Quick Tray: {mode} 명령을 찾을 수 없습니다. 해당 코어 플러그인이 켜져 있는지 확인하세요.",
 		obsidianWindowNotFound: "Quick Tray: Obsidian 창을 찾을 수 없습니다.",
 		restartUnavailable: "Quick Tray: 이 Obsidian 빌드에서는 재시작을 사용할 수 없습니다.",
-		trayIconFailed: "Quick Tray: 트레이 아이콘 생성에 실패했습니다. 커스텀 아이콘 경로를 확인하세요.",
+		trayIconFailed: "Quick Tray: 트레이 아이콘을 불러오지 못했습니다. 아이콘 경로를 확인하세요.",
 		hotkeyRegisterFailed: "Quick Tray: 전역 단축키 {hotkey} 등록에 실패했습니다.",
 		invalidQuickNoteData: "Quick Tray: 빠른 노트 데이터가 올바르지 않습니다.",
+		openFailed: "{path}에 저장했지만 노트를 열 수 없습니다.",
+		saving: "저장 중…",
+		preview: "저장 경로 미리보기",
+		sample: "예시 제목",
+		invalidPath: "보관함 안의 경로를 입력하세요. . 또는 .. 폴더는 사용할 수 없습니다.",
+		retry: "저장하지 못했습니다. 다시 시도하세요.",
 		quickNoteCreated: "Quick Tray: {path} 생성됨",
 		quickNoteCreateFailed: "Quick Tray: 빠른 노트 생성에 실패했습니다.",
 		quickNote: "빠른 노트 작성",
 		quickSearch: "빠른 검색",
-		openHideObsidian: "옵시디언 열기/닫기",
+		openHideObsidian: "옵시디언 열기/숨기기",
 		restartObsidian: "옵시디언 재실행",
 		quitObsidian: "옵시디언 종료",
 		search: "검색",
@@ -113,23 +136,32 @@ const TRANSLATIONS = {
 		bodyPlaceholder: "메모 내용을 입력하세요.",
 		create: "생성",
 		cancel: "취소",
-		settingsTitle: "Quick Tray",
+		settingsTitle: "트레이 및 검색",
+		trayHint: "창을 닫을 때의 동작과 트레이 아이콘, 빠른 검색 방식을 설정합니다.",
+		noteSection: "빠른 노트",
+		noteHint: "저장 위치와 이름을 정하세요. 아래 버튼을 누르면 커서 위치에 날짜나 제목이 들어갑니다.",
+		titlePlaceholder: "노트 제목",
+		year: "연도", month: "월", day: "일", date: "날짜", time: "시각", timestamp: "타임스탬프",
 		closeToTrayName: "닫을 때 트레이로 숨기기",
 		closeToTrayDesc: "옵시디언 창을 닫으면 종료하지 않고 숨깁니다.",
 		quickNoteFolderName: "빠른 노트 위치",
-		quickNoteFolderDesc: "Vault 기준 폴더 경로입니다.",
+		quickNoteFolderDesc: "보관함 기준 경로입니다.",
 		quickNotePatternName: "빠른 노트 이름 규칙",
-		quickNotePatternDesc: "사용 가능 토큰: {{date}}, {{time}}, {{timestamp}}, {{title}}",
+		quickNotePatternDesc: "하위 폴더는 /로 구분합니다. .md는 생략할 수 있습니다.",
 		openCreatedNoteName: "생성한 노트 열기",
-		openCreatedNoteDesc: "빠른 노트 생성 후 편집 화면으로 엽니다.",
+		openCreatedNoteDesc: "저장 후 옵시디언을 앞으로 가져와 새 노트를 엽니다. 트레이에 숨겨져 있어도 창이 열립니다.",
 		trayIconName: "트레이 아이콘 이미지",
 		trayIconDesc: "비워두면 현재 Obsidian 앱 아이콘을 사용합니다. ICO 또는 PNG 절대 경로를 입력하세요.",
 		trayClickActionName: "트레이 아이콘 클릭 동작",
-		trayClickActionDesc: "트레이 아이콘을 왼쪽 클릭했을 때 실행할 동작을 선택합니다.",
+		trayClickActionDesc: "아이콘을 왼쪽 클릭할 때 실행할 동작입니다.",
 		quickSearchModeName: "빠른 검색 동작",
-		quickSearchModeDesc: "빠른 검색 메뉴와 단축키가 실행할 Obsidian 핵심 기능을 선택합니다.",
+		quickSearchModeDesc: "검색 메뉴와 단축키로 열 기능을 선택합니다.",
 		globalHotkeys: "전역 단축키",
-		globalHotkeysHint: "Electron 전역 단축키 API가 허용되는 데스크톱 빌드에서만 OS 전역으로 동작합니다."
+		saveHint: "Ctrl + Enter를 눌러 저장",
+		record: "키를 눌러주세요…",
+		clearKey: "단축키 해제",
+		recordHint: "Ctrl, Alt, Shift, Win 중 하나와 다른 키를 함께 누르거나 기능 키(F1~F24)를 누르세요.",
+		globalHotkeysHint: "옵시디언이 실행 중이면 Windows 어디서나 사용할 수 있습니다. 단축키를 클릭한 뒤 새 키 조합을 누르세요. Esc로 취소할 수 있습니다."
 	}
 } as const;
 
@@ -184,6 +216,8 @@ type BrowserWindowOptionsLike = {
 	minWidth?: number;
 	minHeight?: number;
 	title?: string;
+	titleBarStyle?: "hidden";
+	titleBarOverlay?: { color: string; symbolColor: string; height: number };
 	show?: boolean;
 	resizable?: boolean;
 	minimizable?: boolean;
@@ -211,6 +245,7 @@ type BrowserWindowInstanceLike = {
 };
 
 type WebContentsLike = {
+	send: (channel: string) => void;
 	on?: (event: string, callback: (...args: unknown[]) => void) => void;
 };
 
@@ -231,6 +266,7 @@ export default class QuickTrayPlugin extends Plugin {
 	private quickNoteModal: QuickNoteModal | null = null;
 	private quickNoteWindow: BrowserWindowInstanceLike | null = null;
 	private isQuitting = false;
+	private recording = false;
 
 	async onload(): Promise<void> {
 		const loadedSettings = (await this.loadData()) as Partial<QuickTraySettings> | null;
@@ -257,8 +293,8 @@ export default class QuickTrayPlugin extends Plugin {
 		});
 
 		this.addSettingTab(new QuickTraySettingTab(this.app, this));
-		this.installCloseToTrayHandler();
 		this.createTray();
+		if (this.tray) this.installCloseToTrayHandler();
 		this.registerGlobalHotkeys();
 
 		if (!this.electron) {
@@ -270,36 +306,45 @@ export default class QuickTrayPlugin extends Plugin {
 		this.language = detectLanguage();
 		let value: string = TRANSLATIONS[this.language][key] ?? TRANSLATIONS.en[key];
 		for (const [name, replacement] of Object.entries(replacements)) {
-			value = value.replaceAll(`{${name}}`, replacement);
+			value = value.replaceAll(`{${name}}`, () => replacement);
 		}
 		return value;
 	}
 
 	onunload(): void {
+		this.recording = false;
 		this.unregisterGlobalHotkeys();
 		this.removeCloseToTrayHandler();
 		this.destroyTray();
 		this.quickNoteWindow?.close?.();
+		this.quickNoteWindow = null;
+		this.quickNoteModal?.close();
 	}
 
 	async saveSettings(): Promise<void> {
 		await this.saveData(this.settings);
 	}
 
-	refreshDesktopIntegrations(showHotkeyNotices = false): void {
-		this.unregisterGlobalHotkeys();
-		this.destroyTray();
+	refreshTray(): void {
 		this.removeCloseToTrayHandler();
-		this.installCloseToTrayHandler();
+		this.destroyTray();
 		this.createTray();
-		this.registerGlobalHotkeys(showHotkeyNotices);
+		if (this.tray) this.installCloseToTrayHandler();
 	}
 
 	openQuickNoteModal(): void {
+		if (this.quickNoteModal) {
+			this.showWindow();
+			return;
+		}
 		if (this.openDetachedQuickNoteWindow()) {
 			return;
 		}
 
+		this.openInternalNote();
+	}
+
+	private openInternalNote(): void {
 		this.showWindow();
 		if (this.quickNoteModal) {
 			return;
@@ -311,23 +356,46 @@ export default class QuickTrayPlugin extends Plugin {
 		this.quickNoteModal.open();
 	}
 
-	async createQuickNote(title: string, body: string): Promise<TFile> {
-		const folder = normalizePath(this.settings.quickNoteFolder.trim());
-		const fileName = this.buildQuickNoteName(title);
-		const path = normalizePath(folder ? `${folder}/${fileName}.md` : `${fileName}.md`);
-
-		if (folder) {
-			await ensureFolder(this.app, folder);
+	buildNotePath(title: string, now = new Date()): string {
+		const tokens: Record<string, string> = {
+			year: String(now.getFullYear()),
+			month: pad(now.getMonth() + 1),
+			day: pad(now.getDate()),
+			date: formatDate(now),
+			time: formatTime(now),
+			timestamp: formatTimestamp(now)
+		};
+		const expand = (value: string) => value.replace(/{{(\w+)}}/g, (match, key) =>
+			Object.prototype.hasOwnProperty.call(tokens, key) ? tokens[key]! : match);
+		const folder = expand(this.settings.quickNoteFolder.trim()).replaceAll("\\", "/");
+		const pattern = this.settings.quickNoteNamePattern.trim() || DEFAULT_SETTINGS.quickNoteNamePattern;
+		tokens.title = sanitizeFileName(title.trim(), this.t("untitled"));
+		const name = sanitizePathSegment(expand(pattern).replace(/\.md$/i, ""));
+		if ([folder, name].some(part => /^(?:[A-Za-z]:|\/\/)/.test(part)
+			|| part.split("/").some(segment => /^\.{1,2}$/.test(segment.trim()))) || name.endsWith("/")) {
+			throw new Error(this.t("invalidPath"));
 		}
+		return normalizePath([folder, name + ".md"].filter(Boolean).join("/"));
+	}
+
+	async createQuickNote(title: string, body: string): Promise<TFile> {
+		const path = this.buildNotePath(title);
+		const slash = path.lastIndexOf("/");
+		if (slash > 0) await ensureFolder(this.app, path.slice(0, slash));
 
 		const uniquePath = await this.createUniquePath(path);
-		const content = buildNoteContent(title, body);
-		const file = await this.app.vault.create(uniquePath, content);
-
+		const file = await this.app.vault.create(uniquePath, buildNoteContent(title, body));
 		if (this.settings.openCreatedNote) {
-			await this.app.workspace.getLeaf(false).openFile(file);
+			try {
+				await this.app.workspace.getLeaf(false).openFile(file);
+				this.showWindow();
+			} catch (error) {
+				console.error("Quick Tray: failed to open saved note.", error);
+				new Notice(this.t("openFailed", { path: file.path }));
+				return file;
+			}
 		}
-
+		new Notice(this.t("quickNoteCreated", { path: file.path }));
 		return file;
 	}
 
@@ -455,6 +523,7 @@ export default class QuickTrayPlugin extends Plugin {
 			void this.applyAppTrayIcon();
 		} catch (error) {
 			console.error("Quick Tray: failed to create tray icon.", error);
+			this.destroyTray();
 			new Notice(this.t("trayIconFailed"));
 		}
 	}
@@ -509,9 +578,10 @@ export default class QuickTrayPlugin extends Plugin {
 		const iconPath = this.settings.customTrayIconPath.trim();
 		if (iconPath) {
 			const customIcon = nativeImage.createFromPath(iconPath);
-			if (customIcon) {
+			if (customIcon && !(customIcon as { isEmpty?: () => boolean }).isEmpty?.()) {
 				return customIcon;
 			}
+			new Notice(this.t("trayIconFailed"));
 		}
 		return nativeImage.createFromDataURL(FALLBACK_TRAY_ICON);
 	}
@@ -537,6 +607,38 @@ export default class QuickTrayPlugin extends Plugin {
 		}
 	}
 
+	beginRecording(): void {
+		this.recording = true;
+		this.unregisterGlobalHotkeys();
+	}
+
+	endRecording(): void {
+		if (!this.recording) return;
+		this.recording = false;
+		this.registerGlobalHotkeys();
+	}
+
+	async changeHotkey(key: HotkeyKey, value: string): Promise<void> {
+		const previous = this.settings[key];
+		const next = value.trim();
+		if (next === previous) {
+			this.endRecording();
+			return;
+		}
+		this.recording = false;
+		this.settings[key] = next;
+		this.unregisterGlobalHotkeys();
+		this.failedGlobalHotkeys.clear();
+		this.registerGlobalHotkeys();
+		if (next && this.failedGlobalHotkeys.has(next)) {
+			this.settings[key] = previous;
+			this.unregisterGlobalHotkeys();
+			this.registerGlobalHotkeys();
+			return;
+		}
+		await this.saveSettings();
+	}
+
 	private registerGlobalHotkeys(showNotices = true): void {
 		const globalShortcut = this.electron?.globalShortcut;
 		if (!globalShortcut) {
@@ -556,7 +658,7 @@ export default class QuickTrayPlugin extends Plugin {
 		}
 
 		try {
-			if (globalShortcut.register(normalized, callback)) {
+			if (!this.registeredGlobalHotkeys.includes(normalized) && globalShortcut.register(normalized, callback)) {
 				this.registeredGlobalHotkeys.push(normalized);
 				this.failedGlobalHotkeys.delete(normalized);
 			} else {
@@ -604,12 +706,12 @@ export default class QuickTrayPlugin extends Plugin {
 		}
 
 		const focused = electron.BrowserWindow?.getFocusedWindow?.();
-		if (focused) {
+		if (focused && focused !== this.quickNoteWindow) {
 			return focused;
 		}
 
 		const windows = electron.BrowserWindow?.getAllWindows?.();
-		return windows?.[0] ?? null;
+		return windows?.find(win => win !== this.quickNoteWindow) ?? null;
 	}
 
 	private openDetachedQuickNoteWindow(): boolean {
@@ -625,7 +727,13 @@ export default class QuickTrayPlugin extends Plugin {
 		}
 
 		try {
+			const dark = typeof document !== "undefined" && document.body.classList.contains("theme-dark");
+			const darkHeader = dark && typeof navigator !== "undefined" && navigator.platform.startsWith("Win");
 			const win = new BrowserWindow({
+				...(darkHeader ? {
+					titleBarStyle: "hidden" as const,
+					titleBarOverlay: { color: "#202124", symbolColor: "#ececf0", height: 32 }
+				} : {}),
 				width: 640,
 				height: 430,
 				minWidth: 480,
@@ -637,7 +745,7 @@ export default class QuickTrayPlugin extends Plugin {
 				maximizable: false,
 				fullscreenable: false,
 				autoHideMenuBar: true,
-				backgroundColor: "#ffffff",
+				backgroundColor: dark ? "#202124" : "#ffffff",
 				webPreferences: {
 					nodeIntegration: true,
 					contextIsolation: false,
@@ -646,13 +754,19 @@ export default class QuickTrayPlugin extends Plugin {
 			});
 
 			this.quickNoteWindow = win;
+			if (!win.webContents?.on) throw new Error("No note window messaging");
+			let saving = false;
 			win.setMenu?.(null);
 			win.on?.("closed", () => {
-				this.quickNoteWindow = null;
+				if (this.quickNoteWindow === win) this.quickNoteWindow = null;
 			});
 			win.webContents?.on?.("ipc-message", (_event, channel, payload) => {
+				if (saving || this.quickNoteWindow !== win) return;
 				if (channel === "quick-tray-submit") {
-					void this.submitDetachedQuickNote(payload, win);
+					saving = true;
+					void this.submitDetachedQuickNote(payload, win).finally(() => {
+						saving = false;
+					});
 				}
 				if (channel === "quick-tray-cancel") {
 					win.close?.();
@@ -661,11 +775,18 @@ export default class QuickTrayPlugin extends Plugin {
 
 			const loadPromise = win.loadURL?.(buildQuickNoteWindowUrl({
 				quickNoteTitle: this.t("quickNoteTitle"),
-				title: this.t("title"),
+				title: this.t("titlePlaceholder"),
 				body: this.t("body"),
 				untitled: this.t("untitled"),
+				dark,
+				darkHeader,
+				accent: readThemeColor("--interactive-accent"),
+				onAccent: readThemeColor("--text-on-accent"),
 				bodyPlaceholder: this.t("bodyPlaceholder"),
 				create: this.t("create"),
+				saveHint: this.t("saveHint"),
+				saving: this.t("saving"),
+				retry: this.t("retry"),
 				cancel: this.t("cancel")
 			}));
 			if (!loadPromise) {
@@ -675,13 +796,21 @@ export default class QuickTrayPlugin extends Plugin {
 			}
 
 			void loadPromise.then(() => {
+				if (this.quickNoteWindow !== win || win.isDestroyed?.()) return;
 				win.show?.();
 				win.focus?.();
+			}).catch(error => {
+				if (this.quickNoteWindow !== win || win.isDestroyed?.()) return;
+				console.error("Quick Tray: failed to load note window.", error);
+				this.quickNoteWindow = null;
+				win.close?.();
+				this.openInternalNote();
 			});
 
 			return true;
 		} catch (error) {
 			console.error("Quick Tray: failed to open detached quick note window.", error);
+			this.quickNoteWindow?.close?.();
 			this.quickNoteWindow = null;
 			return false;
 		}
@@ -694,25 +823,13 @@ export default class QuickTrayPlugin extends Plugin {
 		}
 
 		try {
-			const file = await this.createQuickNote(payload.title, payload.body);
-			new Notice(this.t("quickNoteCreated", { path: file.path }));
+			await this.createQuickNote(payload.title, payload.body);
 			win.close?.();
 		} catch (error) {
 			console.error("Quick Tray: failed to create quick note.", error);
 			new Notice(this.t("quickNoteCreateFailed"));
+			if (!win.isDestroyed?.()) win.webContents?.send("quick-tray-retry");
 		}
-	}
-
-	private buildQuickNoteName(title: string): string {
-		const now = new Date();
-		const safeTitle = sanitizeFileName(title.trim() || this.t("untitled"), this.t("untitled"));
-		const pattern = this.settings.quickNoteNamePattern.trim() || DEFAULT_SETTINGS.quickNoteNamePattern;
-
-		return sanitizePathSegment(pattern
-			.replaceAll("{{date}}", formatDate(now))
-			.replaceAll("{{time}}", formatTime(now))
-			.replaceAll("{{timestamp}}", formatTimestamp(now))
-			.replaceAll("{{title}}", safeTitle));
 	}
 
 	private async createUniquePath(path: string): Promise<string> {
@@ -731,6 +848,7 @@ export default class QuickTrayPlugin extends Plugin {
 }
 
 class QuickNoteModal extends Modal {
+	private submitButton!: HTMLButtonElement;
 	private titleInput!: HTMLInputElement;
 	private bodyInput!: HTMLTextAreaElement;
 
@@ -743,52 +861,47 @@ class QuickNoteModal extends Modal {
 		this.modalEl.addClass("quick-tray-note-modal-container");
 		this.contentEl.addClass("quick-tray-note-modal");
 
-		new Setting(this.contentEl)
-			.setName(this.plugin.t("title"))
-			.addText((text) => {
-				this.titleInput = text.inputEl;
-				text.setPlaceholder(this.plugin.t("untitled"));
-			});
-
-		new Setting(this.contentEl)
-			.setName(this.plugin.t("body"))
-			.addTextArea((text) => {
-				this.bodyInput = text.inputEl;
-				text.setPlaceholder(this.plugin.t("bodyPlaceholder"));
-			});
-
-		new Setting(this.contentEl)
-			.addButton((button) => {
-				button
-					.setButtonText(this.plugin.t("create"))
-					.setCta()
-					.onClick(() => this.submit());
-			})
-			.addButton((button) => {
-				button
-					.setButtonText(this.plugin.t("cancel"))
-					.onClick(() => this.close());
-			});
-
+		this.titleInput = this.contentEl.createEl("input", {
+			attr: { type: "text", placeholder: this.plugin.t("titlePlaceholder"), "aria-label": this.plugin.t("title") }
+		});
+		this.bodyInput = this.contentEl.createEl("textarea", {
+			attr: { placeholder: this.plugin.t("bodyPlaceholder"), "aria-label": this.plugin.t("body") }
+		});
+		const actions = this.contentEl.createDiv({ cls: "quick-tray-actions" });
+		actions.createEl("kbd", { text: this.plugin.t("saveHint") });
+		actions.createEl("button", { text: this.plugin.t("cancel") }).onclick = () => this.close();
+		this.submitButton = actions.createEl("button", { cls: "mod-cta", text: this.plugin.t("create") });
+		this.submitButton.onclick = () => void this.submit();
+		this.contentEl.onkeydown = event => {
+			if (!event.isComposing && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
+				event.preventDefault();
+				void this.submit();
+			}
+		};
 		this.titleInput.focus();
 	}
 
 	onClose(): void {
 		this.modalEl.removeClass("quick-tray-note-modal-container");
+		this.contentEl.onkeydown = null;
 		this.contentEl.empty();
 		this.onClosed();
 	}
 
 	private async submit(): Promise<void> {
+		if (this.submitButton.disabled) return;
+		this.submitButton.disabled = this.titleInput.readOnly = this.bodyInput.readOnly = true;
+		this.submitButton.textContent = this.plugin.t("saving");
 		const title = this.titleInput.value.trim() || this.plugin.t("untitled");
 		const body = this.bodyInput.value.trim();
 
 		try {
-			const file = await this.plugin.createQuickNote(title, body);
-			new Notice(this.plugin.t("quickNoteCreated", { path: file.path }));
+			await this.plugin.createQuickNote(title, body);
 			this.close();
 		} catch (error) {
 			console.error("Quick Tray: failed to create quick note.", error);
+			this.submitButton.disabled = this.titleInput.readOnly = this.bodyInput.readOnly = false;
+			this.submitButton.textContent = this.plugin.t("create");
 			new Notice(this.plugin.t("quickNoteCreateFailed"));
 		}
 	}
@@ -803,128 +916,100 @@ function isQuickNotePayload(value: unknown): value is { title: string; body: str
 	return typeof payload.title === "string" && typeof payload.body === "string";
 }
 
+function readThemeColor(variable: string): string {
+	if (typeof document === "undefined") return "";
+	const probe = document.createElement("span");
+	probe.style.color = "var(" + variable + ", transparent)";
+	document.body.appendChild(probe);
+	const color = getComputedStyle(probe).color;
+	probe.remove();
+	// Only pass opaque, browser-normalized RGB values into the detached document.
+	return /^rgb\(\d+, \d+, \d+\)$/.test(color) ? color : "";
+}
+
 function buildQuickNoteWindowUrl(labels: {
+	accent: string;
+	onAccent: string;
 	quickNoteTitle: string;
 	title: string;
 	body: string;
 	untitled: string;
+	dark: boolean;
+	darkHeader: boolean;
 	bodyPlaceholder: string;
 	create: string;
+	saveHint: string;
+	saving: string;
+	retry: string;
 	cancel: string;
 }): string {
 	const html = `<!doctype html>
-<html>
+<html class="${labels.dark ? "dark" : ""}">
 <head>
 	<meta charset="utf-8">
 	<title>${escapeHtml(labels.quickNoteTitle)}</title>
 	<style>
 		:root {
-			color-scheme: light dark;
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			color-scheme: ${labels.dark ? "dark" : "light"};
+			--surface: #fff; --ink: #24252a; --muted: #747681; --line: #e5e6ea; --accent: ${labels.accent || "#6951cd"};
+			font: 14px "Segoe UI", "Malgun Gothic", sans-serif;
 		}
-		* {
-			box-sizing: border-box;
+		:root.dark {
+			--surface: #202124; --ink: #ececf0; --muted: #a4a5ae; --line: #3b3c42; --accent: ${labels.accent || "#7257d9"};
 		}
-		body {
-			margin: 0;
-			background: Canvas;
-			color: CanvasText;
+		* { box-sizing: border-box; }
+		body { margin: 0; color: var(--ink); background: var(--surface); }
+		header { height: 32px; padding: 0 140px 0 16px; font-size: 12px; line-height: 32px; -webkit-app-region: drag; }
+		header + main { height: calc(100vh - 32px); }
+		main { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 0 24px; }
+		input, textarea {
+			width: 100%; min-height: 0; border: 0; background: transparent;
+			font: inherit; color: inherit; outline: none;
 		}
-		main {
-			display: flex;
-			flex-direction: column;
-			gap: 14px;
-			height: 100vh;
-			padding: 18px;
-		}
-		h1 {
-			margin: 0 0 2px;
-			font-size: 20px;
-			font-weight: 700;
-			line-height: 1.3;
-		}
-		.field {
-			display: grid;
-			grid-template-columns: clamp(72px, 18%, 128px) minmax(0, 1fr);
-			gap: 10px 14px;
-			align-items: start;
-		}
-		label {
-			padding-top: 6px;
-			font-size: 14px;
-			line-height: 1.4;
-			overflow-wrap: anywhere;
-		}
-		input,
-		textarea {
-			width: 100%;
-			border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
-			border-radius: 6px;
-			background: Canvas;
-			color: CanvasText;
-			font: inherit;
-			outline: none;
-		}
-		input {
-			height: 32px;
-			padding: 5px 9px;
-		}
-		textarea {
-			min-height: 210px;
-			flex: 1;
-			padding: 8px 9px;
-			resize: none;
-		}
-		input:focus,
-		textarea:focus {
-			border-color: #5b8def;
-			box-shadow: 0 0 0 2px color-mix(in srgb, #5b8def 25%, transparent);
-		}
-		.body-field {
-			flex: 1;
-		}
-		.actions {
-			display: flex;
-			justify-content: flex-end;
-			gap: 8px;
-		}
-		button {
-			min-width: 56px;
-			height: 32px;
-			border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
-			border-radius: 6px;
-			background: Canvas;
-			color: CanvasText;
-			font: inherit;
-		}
-		button.primary {
-			border-color: #4f7dd9;
-			background: #4f7dd9;
-			color: #ffffff;
-		}
+		input { padding: 19px 0 14px; font-size: 21px; font-weight: 600; border-bottom: 1px solid var(--line); }
+		input:focus { border-color: var(--accent); }
+		textarea { resize: none; padding: 16px 0; font-size: 15px; line-height: 1.7; }
+		::placeholder { color: var(--muted); }
+		.actions { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 14px 0; }
+		kbd { color: var(--muted); font: 12px "Segoe UI", sans-serif; }
+		#error { margin-right: auto; color: #e45656; font-size: 12px; }
+		.actions:has(#error:not(:empty)) kbd { display: none; }
+		button { font: inherit; font-weight: 500; border-radius: 7px; height: 33px; padding: 0 18px;
+			background: transparent; color: inherit; border: 1px solid var(--line); cursor: pointer; }
+		button:hover { background: #8882; }
+		button.primary { background: var(--accent); border-color: transparent; color: ${labels.onAccent || "white"}; }
+		button.primary:hover { filter: brightness(1.1); }
+		button:disabled { opacity: .65; cursor: wait; }
 	</style>
 </head>
 <body>
+	${labels.darkHeader ? "<header>" + escapeHtml(labels.quickNoteTitle) + "</header>" : ""}
 	<main>
-		<h1>${escapeHtml(labels.quickNoteTitle)}</h1>
-		<div class="field">
-			<label for="title">${escapeHtml(labels.title)}</label>
-			<input id="title" placeholder="${escapeHtml(labels.untitled)}" autocomplete="off">
-		</div>
-		<div class="field body-field">
-			<label for="body">${escapeHtml(labels.body)}</label>
-			<textarea id="body" placeholder="${escapeHtml(labels.bodyPlaceholder)}"></textarea>
-		</div>
+		<input id="title" aria-label="${escapeHtml(labels.title)}" placeholder="${escapeHtml(labels.title)}" autocomplete="off">
+		<textarea id="body" aria-label="${escapeHtml(labels.body)}" placeholder="${escapeHtml(labels.bodyPlaceholder)}"></textarea>
 		<div class="actions">
-			<button id="submit" class="primary">${escapeHtml(labels.create)}</button>
+			<kbd>${escapeHtml(labels.saveHint)}</kbd>
+			<span id="error" role="alert"></span>
 			<button id="cancel">${escapeHtml(labels.cancel)}</button>
+			<button id="submit" class="primary">${escapeHtml(labels.create)}</button>
 		</div>
 	</main>
 	<script>
 		const { ipcRenderer } = require("electron");
 		const title = document.getElementById("title");
 		const body = document.getElementById("body");
+		const button = document.getElementById("submit");
+		const error = document.getElementById("error");
+		ipcRenderer.on("quick-tray-retry", () => {
+			button.disabled = title.readOnly = body.readOnly = false;
+			button.textContent = ${JSON.stringify(labels.create)};
+			error.textContent = ${JSON.stringify(labels.retry)};
+		});
 		const submit = () => {
+			if (button.disabled) return;
+			button.disabled = title.readOnly = body.readOnly = true;
+			button.textContent = ${JSON.stringify(labels.saving)};
+			error.textContent = "";
 			ipcRenderer.send("quick-tray-submit", {
 				title: title.value.trim() || ${JSON.stringify(labels.untitled)},
 				body: body.value.trim()
@@ -933,6 +1018,7 @@ function buildQuickNoteWindowUrl(labels: {
 		document.getElementById("submit").addEventListener("click", submit);
 		document.getElementById("cancel").addEventListener("click", () => ipcRenderer.send("quick-tray-cancel"));
 		document.addEventListener("keydown", (event) => {
+			if (event.isComposing) return;
 			if ((event.ctrlKey || event.metaKey) && event.key === "Enter") submit();
 			if (event.key === "Escape") ipcRenderer.send("quick-tray-cancel");
 		});
@@ -950,15 +1036,12 @@ class QuickTraySettingTab extends PluginSettingTab {
 	}
 
 	display(): void {
+		this.hide();
 		this.plugin.refreshLanguage();
-		const { containerEl } = this;
-		containerEl.empty();
+		this.containerEl.empty();
 
-		new Setting(containerEl)
-			.setName(this.plugin.t("settingsTitle"))
-			.setHeading();
-
-		new Setting(containerEl)
+		const tray = this.group("settingsTitle", "trayHint");
+		new Setting(tray)
 			.setName(this.plugin.t("closeToTrayName"))
 			.setDesc(this.plugin.t("closeToTrayDesc"))
 			.addToggle((toggle) => {
@@ -967,49 +1050,11 @@ class QuickTraySettingTab extends PluginSettingTab {
 					.onChange(async (value) => {
 						this.plugin.settings.closeToTray = value;
 						await this.plugin.saveSettings();
-						this.plugin.refreshDesktopIntegrations(false);
+						this.plugin.refreshTray();
 					});
 			});
 
-		new Setting(containerEl)
-			.setName(this.plugin.t("quickNoteFolderName"))
-			.setDesc(this.plugin.t("quickNoteFolderDesc"))
-			.addText((text) => {
-				text
-					.setPlaceholder("Quick Notes")
-					.setValue(this.plugin.settings.quickNoteFolder)
-					.onChange(async (value) => {
-						this.plugin.settings.quickNoteFolder = value;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
-			.setName(this.plugin.t("quickNotePatternName"))
-			.setDesc(this.plugin.t("quickNotePatternDesc"))
-			.addText((text) => {
-				text
-					.setPlaceholder(DEFAULT_SETTINGS.quickNoteNamePattern)
-					.setValue(this.plugin.settings.quickNoteNamePattern)
-					.onChange(async (value) => {
-						this.plugin.settings.quickNoteNamePattern = value;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
-			.setName(this.plugin.t("openCreatedNoteName"))
-			.setDesc(this.plugin.t("openCreatedNoteDesc"))
-			.addToggle((toggle) => {
-				toggle
-					.setValue(this.plugin.settings.openCreatedNote)
-					.onChange(async (value) => {
-						this.plugin.settings.openCreatedNote = value;
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
+		new Setting(tray)
 			.setName(this.plugin.t("trayIconName"))
 			.setDesc(this.plugin.t("trayIconDesc"))
 			.addText((text) => {
@@ -1019,11 +1064,11 @@ class QuickTraySettingTab extends PluginSettingTab {
 					.onChange(async (value) => {
 						this.plugin.settings.customTrayIconPath = value;
 						await this.plugin.saveSettings();
-						this.plugin.refreshDesktopIntegrations(false);
+						this.plugin.refreshTray();
 					});
 			});
 
-		new Setting(containerEl)
+		new Setting(tray)
 			.setName(this.plugin.t("trayClickActionName"))
 			.setDesc(this.plugin.t("trayClickActionDesc"))
 			.addDropdown((dropdown) => {
@@ -1035,11 +1080,10 @@ class QuickTraySettingTab extends PluginSettingTab {
 					.onChange(async (value) => {
 						this.plugin.settings.trayClickAction = value as TrayClickAction;
 						await this.plugin.saveSettings();
-						this.plugin.refreshDesktopIntegrations(false);
 					});
 			});
 
-		new Setting(containerEl)
+		new Setting(tray)
 			.setName(this.plugin.t("quickSearchModeName"))
 			.setDesc(this.plugin.t("quickSearchModeDesc"))
 			.addDropdown((dropdown) => {
@@ -1053,33 +1097,166 @@ class QuickTraySettingTab extends PluginSettingTab {
 					});
 			});
 
-		new Setting(containerEl)
-			.setName(this.plugin.t("globalHotkeys"))
-			.setHeading();
-		containerEl.createDiv({
-			cls: "quick-tray-setting-hint",
-			text: this.plugin.t("globalHotkeysHint")
-		});
+		const notes = this.group("noteSection", "noteHint");
+		this.addPathSetting(notes, "quickNoteFolder");
+		this.addPathSetting(notes, "quickNoteNamePattern");
+		const preview = new Setting(notes).setName(this.plugin.t("preview"));
+		preview.settingEl.addClass("quick-tray-preview");
+		this.updatePreview = () => {
+			try {
+				preview.setDesc(this.plugin.buildNotePath(this.plugin.t("sample")));
+			} catch {
+				preview.setDesc(this.plugin.t("invalidPath"));
+			}
+		};
+		this.updatePreview();
 
-		this.addHotkeySetting(this.plugin.t("quickNote"), "quickNoteHotkey");
-		this.addHotkeySetting(this.plugin.t("quickSearch"), "quickSearchHotkey");
-		this.addHotkeySetting(this.plugin.t("openHideObsidian"), "toggleObsidianHotkey");
-	}
-
-	private addHotkeySetting(name: string, key: keyof Pick<QuickTraySettings, "quickNoteHotkey" | "quickSearchHotkey" | "toggleObsidianHotkey">): void {
-		new Setting(this.containerEl)
-			.setName(name)
-			.addText((text) => {
-				text
-					.setPlaceholder("Ctrl+Shift+Q")
-					.setValue(this.plugin.settings[key])
+		new Setting(notes)
+			.setName(this.plugin.t("openCreatedNoteName"))
+			.setDesc(this.plugin.t("openCreatedNoteDesc"))
+			.addToggle((toggle) => {
+				toggle
+					.setValue(this.plugin.settings.openCreatedNote)
 					.onChange(async (value) => {
-						this.plugin.settings[key] = value;
+						this.plugin.settings.openCreatedNote = value;
 						await this.plugin.saveSettings();
-						this.plugin.refreshDesktopIntegrations(false);
 					});
 			});
+
+		const hotkeys = this.group("globalHotkeys", "globalHotkeysHint");
+		this.addHotkeySetting(hotkeys, this.plugin.t("quickNote"), "quickNoteHotkey");
+		this.addHotkeySetting(hotkeys, this.plugin.t("quickSearch"), "quickSearchHotkey");
+		this.addHotkeySetting(hotkeys, this.plugin.t("openHideObsidian"), "toggleObsidianHotkey");
 	}
+
+	private group(title: TranslationKey, hint: TranslationKey): HTMLElement {
+		const section = this.containerEl.createDiv({ cls: "quick-tray-section" });
+		section.createEl("h3", { text: this.plugin.t(title) });
+		const card = section.createDiv({ cls: "quick-tray-card" });
+		card.createDiv({ cls: "quick-tray-intro", text: this.plugin.t(hint) });
+		return card;
+	}
+
+	private updatePreview!: () => void;
+
+	private addPathSetting(card: HTMLElement, key: "quickNoteFolder" | "quickNoteNamePattern"): void {
+		const folder = key === "quickNoteFolder";
+		const setting = new Setting(card)
+			.setName(this.plugin.t(folder ? "quickNoteFolderName" : "quickNotePatternName"))
+			.setDesc(this.plugin.t(folder ? "quickNoteFolderDesc" : "quickNotePatternDesc"));
+		setting.settingEl.addClass("quick-tray-path");
+		setting.addText(text => {
+			text.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key])
+				.onChange(async value => {
+					this.plugin.settings[key] = value;
+					this.updatePreview();
+					await this.plugin.saveSettings();
+				});
+			const input = text.inputEl;
+			const row = setting.settingEl.createDiv({ cls: "quick-tray-tokens" });
+			const tokens: TranslationKey[] = ["year", "month", "day", "date", "time", "timestamp"];
+			if (!folder) tokens.push("title");
+			for (const token of tokens) {
+				const label = "{{" + token + "}}";
+				const button = row.createEl("button", { text: this.plugin.t(token), attr: { type: "button", title: label } });
+				button.addEventListener("click", () => {
+					input.setRangeText(label, input.selectionStart ?? input.value.length,
+						input.selectionEnd ?? input.value.length, "end");
+					input.dispatchEvent(new Event("input", { bubbles: true }));
+					input.focus();
+				});
+			}
+		});
+	}
+
+	private cancelRecording?: () => void;
+
+	hide(): void {
+		this.cancelRecording?.();
+	}
+
+	private addHotkeySetting(card: HTMLElement, name: string, key: HotkeyKey): void {
+		const setting = new Setting(card).setName(name);
+		const control = setting.controlEl;
+		control.addClass("quick-tray-keys");
+		const edit = control.createEl("button", { attr: { type: "button" } });
+		const removeLabel = name + " · " + this.plugin.t("clearKey");
+		const remove = control.createEl("button", {
+			text: "×", attr: { type: "button", title: removeLabel, "aria-label": removeLabel }
+		});
+		const render = () => {
+			const value = this.plugin.settings[key];
+			edit.textContent = value ? value.replaceAll("+", " + ") : "+";
+			edit.setAttribute("aria-label", name + " · " + edit.textContent);
+			edit.classList.remove("mod-cta");
+			remove.hidden = !value;
+		};
+		render();
+		remove.onclick = async () => {
+			this.hide();
+			await this.plugin.changeHotkey(key, "");
+			render();
+		};
+		edit.onclick = () => {
+			this.hide();
+			edit.focus();
+			this.plugin.beginRecording();
+			edit.textContent = this.plugin.t("record");
+			edit.classList.add("mod-cta");
+			const host = edit.ownerDocument.defaultView!;
+			const stop = () => {
+				host.removeEventListener("keydown", capture, true);
+				host.removeEventListener("blur", cancel);
+				edit.removeEventListener("blur", cancel);
+				this.cancelRecording = undefined;
+			};
+			const cancel = () => {
+				stop();
+				this.plugin.endRecording();
+				render();
+			};
+			const capture = async (event: KeyboardEvent) => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				if (event.repeat || event.isComposing) return;
+				if (event.key === "Escape") return cancel();
+				if (/^(Control|Alt|Shift|Meta|OS)(Left|Right)$/.test(event.code)) return;
+				const shortcut = recordedShortcut(event);
+				if (!shortcut) {
+					new Notice(this.plugin.t("recordHint"));
+					return;
+				}
+				stop();
+				await this.plugin.changeHotkey(key, shortcut);
+				render();
+			};
+			this.cancelRecording = cancel;
+			host.addEventListener("keydown", capture, true);
+			host.addEventListener("blur", cancel);
+			edit.addEventListener("blur", cancel);
+		};
+	}
+}
+
+function recordedShortcut(event: KeyboardEvent): string | null {
+	const modifiers = [];
+	if (event.ctrlKey) modifiers.push("Ctrl");
+	if (event.altKey) modifiers.push("Alt");
+	if (event.shiftKey) modifiers.push("Shift");
+	if (event.metaKey) modifiers.push("Super");
+	const code = event.code;
+	if (/^F([1-9]|1\d|2[0-4])$/.test(code)) return [...modifiers, code].join("+");
+	if (!modifiers.length) return null;
+	const special: Record<string, string> = {
+		Space: "Space", Enter: "Enter", Tab: "Tab", Backspace: "Backspace", Delete: "Delete",
+		Insert: "Insert", Home: "Home", End: "End", PageUp: "PageUp", PageDown: "PageDown",
+		ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+		Comma: ",", Period: ".", Slash: "/", Semicolon: ";", Quote: "'", Minus: "-", Equal: "=",
+		BracketLeft: "[", BracketRight: "]", Backslash: "\\", Backquote: "\x60"
+	};
+	const key = /^(Key[A-Z]|Digit[0-9])$/.test(code) ? code.slice(-1) :
+		/^Numpad[0-9]$/.test(code) ? "num" + code.slice(-1) : special[code];
+	return key ? [...modifiers, key].join("+") : null;
 }
 
 function getElectronApi(): ElectronApi | null {
